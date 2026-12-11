@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Login</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    background: #0a0612;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    height: 100vh;
+    margin: 0;
+    background-image: radial-gradient(circle at 15% 0%, rgba(255,122,26,.15), transparent 45%), radial-gradient(circle at 85% 20%, rgba(160,60,255,.1), transparent 45%);
+  }
+  form {
+    background: #150e22;
+    padding: 2.5rem;
+    border-radius: 16px;
+    border: 1px solid #221731;
+    width: 300px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  h2 { color: #ffc861; margin-top: 0; text-align: center; font-weight: 800; letter-spacing: 1px; }
+  input {
+    display: block;
+    margin: .8rem 0;
+    padding: .8rem;
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 8px;
+    border: 1px solid #221731;
+    background: #0a0612;
+    color: #fff;
+    font-family: inherit;
+  }
+  input:focus { outline: none; border-color: #ff7a1a; }
+  button {
+    width: 100%;
+    padding: .8rem;
+    background: linear-gradient(135deg, #ffc861, #ff7a1a);
+    color: #0a0612;
+    font-weight: 800;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: 0.2s;
+  }
+  button:hover { opacity: 0.9; }
+</style>
+</head>
+<body>
+<form method="post" action="/login">
+  <h2>Organiser Login</h2>
+  <input name="username" placeholder="Username" required autofocus>
+  <input name="password" type="password" placeholder="Password" required>
+  <button type="submit">Log In</button>
+</form>
+</body>
+</html>

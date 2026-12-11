@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0a0612; color: #fff; padding: 20px; }
+  h1, h2 { color: #ffc861; }
+  .form-box { background: #150e22; padding: 20px; border-radius: 8px; border: 1px solid #221731; margin-bottom: 20px; }
+  .form-box input, .form-box select, .form-box button { padding: 10px; margin: 5px 0; border-radius: 5px; border: 1px solid #221731; background: #0a0612; color: #fff; font-size: 14px; display: block; width: 100%; box-sizing: border-box; }
+  .form-box button { background: #ffc861; color: #000; font-weight: bold; cursor: pointer; border: none; margin-top: 15px; }
+  table { width: 100%; border-collapse: collapse; background: #150e22; margin-bottom: 30px; }
+  th, td { padding: 10px; text-align: left; border-bottom: 1px solid #221731; font-size: 14px; }
+  th { color: #ffc861; }
+  .msg { padding: 10px; background: #4ade80; color: #000; font-weight: bold; border-radius: 5px; margin-bottom: 10px; display: none; }
+</style>
+</head>
+<body>
+
+<h1>Organiser Panel</h1>
+<div id="msgBox" class="msg"></div>
+
+<div class="form-box">
+  <h2>Add / Update Contestant</h2>
+  <form id="contestantForm" enctype="multipart/form-data">
+    <label>Slot Number (1-20):</label>
+    <input type="number" name="slot" min="1" max="20" required>
+    
+    <label>Full Name:</label>
+    <input type="text" name="name" placeholder="e.g. Ezra Henry">
+    
+    <label>Category:</label>
+    <select name="category">
+      <option value="">Select Category</option>
+      <option>Mr Orange</option>
+      <option>Miss Orange</option>
+    </select>
+    
+    <label>Photo:</label>
+    <input type="file" name="photo" accept="image/*">
+    
+    <button type="submit">Save Contestant</button>
+  </form>
+</div>
+
+<h2>Current Slots</h2>
+<table id="slotsTable">
+  <thead><tr><th>Slot</th><th>Name</th><th>Category</th><th>Votes</th><th>Has Photo?</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<h2>Pending Claims</h2>
+<table id="pendingTable">
+  <thead><tr><th>Code</th><th>Name</th><th>Votes</th><th>Amount</th><th>Actions</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+function showMsg(text) {
+  var box = document.getElementById("msgBox");
+  box.textContent = text;
+  box.style.display = "block";
+  setTimeout(function() { box.style.display = "none"; }, 4000);
+}
+
+async function loadSlots() {
+  var res = await fetch("/api/admin/contestants");
+  var data = await res.json();
+  var html = "";
+  for (var i = 0; i < data.length; i++) {
+    var c = data[i];
+    var photoText = c.photoUrl ? "✅ Yes" : "❌ No";
+    html += "<tr><td>" + c.slot + "</td><td>" + (c.name || "-") + "</td><td>" + (c.category || "-") + "</td><td>" + c.votes + "</td><td>" + photoText + "</td></tr>";
+  }
+  document.querySelector("#slotsTable tbody").innerHTML = html;
+}
+
+async function loadPending() {
+  var res = await fetch("/api/admin/pending");
+  var data = await res.json();
+  if (data.length === 0) {
+    document.querySelector("#pendingTable tbody").innerHTML = "<tr><td colspan='5' style='text-align:center;'>No pending claims</td></tr>";
+    return;
+  }
+  var html = "";
+  for (var i = 0; i < data.length; i++) {
+    var x = data[i];
+    html += "<tr><td>" + x.code + "</td><td>" + x.contestantId + "</td><td>" + x.votes + "</td><td>KES " + x.amount + "</td><td><button onclick=\"verifyCode('" + x.code + "')\" style='background:#4ade80; padding:5px 10px; border:none; border-radius:3px; cursor:pointer;'>Approve</button></td></tr>";
+  }
+  document.querySelector("#pendingTable tbody").innerHTML = html;
+}
+
+async function verifyCode(code) {
+  var res = await fetch("/api/admin/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code: code })
+  });
+  var data = await res.json();
+  showMsg(data.msg);
+  loadSlots();
+  loadPending();
+}
+
+document.getElementById("contestantForm").onsubmit = async function(e) {
+  e.preventDefault();
+  var formData = new FormData(e.target);
+  
+  try {
+    var res = await fetch("/api/admin/contestant", {
+      method: "POST",
+      body: formData
+    });
+    
+    var data = await res.json();
+    
+    if (data.ok) {
+      showMsg("Success: " + data.msg);
+      e.target.reset();
+      loadSlots();
+    } else {
+      alert("SERVER ERROR: " + data.msg);
+    }
+  } catch (err) {
+    alert("NETWORK ERROR: " + err.message);
+  }
+};
+
+loadSlots();
+loadPending();
+</script>
+</body>
+</html>

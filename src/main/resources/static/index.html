@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr &amp; Miss Orange 2026 — Official Voting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:ital,wght@0,700;0,900;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header><div class="brand"><div class="dot"></div> MR &amp; MISS ORANGE</div><div class="badge">2026 · Official</div></header>
+<section class="hero">
+  <div class="crown">♛</div><div class="kicker">The People's Choice Awards</div>
+  <h1>Mr &amp; Miss <em>Orange</em></h1>
+  <p class="hero-sub">Vote for the most handsome gentleman and the most entertaining lady of the year.</p>
+  <div class="stats">
+    <div class="stat"><b id="totalVotes">0</b><span>Votes Cast</span></div>
+    <div class="stat"><b id="finalistCount">20</b><span>Finalists</span></div>
+  </div>
+</section>
+<section class="countdown">
+  <div class="cd-label">Voting closes in</div>
+  <div class="cd-row">
+    <div class="cd-cell"><b id="cdDays">00</b><span>Days</span></div><div class="cd-sep">:</div>
+    <div class="cd-cell"><b id="cdHours">00</b><span>Hours</span></div><div class="cd-sep">:</div>
+    <div class="cd-cell"><b id="cdMins">00</b><span>Mins</span></div><div class="cd-sep">:</div>
+    <div class="cd-cell"><b id="cdSecs">00</b><span>Secs</span></div>
+  </div>
+</section>
+<section class="spotlight" id="spotlight">
+  <div class="spotlight-inner">
+    <div class="spotlight-badge">Current Leader</div>
+    <div class="spotlight-body" id="spotlightBody"><div class="spotlight-empty">No votes cast yet — the crown is up for grabs.</div></div>
+  </div>
+</section>
+<section class="finalists">
+  <div class="section-head"><h2>The Finalists</h2><small>Live Leaderboard</small></div>
+  <div class="tabs"><button class="tab active" data-cat="all">All</button><button class="tab" data-cat="Mr Orange">Mr Orange</button><button class="tab" data-cat="Miss Orange">Miss Orange</button></div>
+  <div class="grid" id="grid"></div>
+</section>
+<footer>Organised by the Mr &amp; Miss Orange Committee<br>Voting closes 31 December 2026 · <a href="/admin.html">Organiser login</a></footer>
+<button class="fab-top" id="fabTop">♛ Top Voted</button>
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="close" id="closeBtn">&times;</button>
+    <div class="modal-kicker">Cast Your Vote</div>
+    <h3 id="modalName">—</h3><div class="modal-sub" id="modalSub">How many votes?</div>
+    <div class="tiers" id="tiers"></div>
+    <div id="manualPay">
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body">Open <b>M-PESA</b> → <b>Send Money</b>.<br>Enter Phone Number <b class="till-big" id="payNumber">—</b> (<span id="payName">—</span>) and amount <b id="sumAmount">KES 10</b>.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body">Enter your PIN and wait for the SMS with the confirmation code.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body">Paste the code below.</div></div>
+      </div>
+      <input type="text" id="mpesaCode" placeholder="Paste confirmation code from SMS">
+      <button class="confirm" id="confirmBtn">Submit my vote</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/js/app.js"></script>
+</body>
+</html>
