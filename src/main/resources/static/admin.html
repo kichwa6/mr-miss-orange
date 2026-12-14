@@ -14,6 +14,7 @@
   th, td { padding: 10px; text-align: left; border-bottom: 1px solid #221731; font-size: 14px; }
   th { color: #ffc861; }
   .msg { padding: 10px; background: #4ade80; color: #000; font-weight: bold; border-radius: 5px; margin-bottom: 10px; display: none; }
+  .reset-btn { background: #ff3b3b !important; color: #fff !important; padding: 12px; font-size: 15px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; margin-bottom: 20px; width: 100%; }
 </style>
 </head>
 <body>
@@ -21,25 +22,29 @@
 <h1>Organiser Panel - Mr & Miss Nyanza</h1>
 <div id="msgBox" class="msg"></div>
 
+<button type="button" class="reset-btn" onclick="resetAll()">
+  🗑️ Reset All Test Data (Clear Names, Photos, Votes & Claims)
+</button>
+
 <div class="form-box">
   <h2>Add / Update Contestant</h2>
   <form id="contestantForm" enctype="multipart/form-data">
     <label>Slot Number (1-20):</label>
     <input type="number" name="slot" min="1" max="20" required>
-    
+
     <label>Full Name:</label>
     <input type="text" name="name" placeholder="e.g. Ezra Henry">
-    
+
     <label>Category:</label>
     <select name="category">
       <option value="">Select Category</option>
       <option>Mr Nyanza</option>
       <option>Miss Nyanza</option>
     </select>
-    
+
     <label>Photo:</label>
     <input type="file" name="photo" accept="image/*">
-    
+
     <button type="submit">Save Contestant</button>
   </form>
 </div>
@@ -52,7 +57,7 @@
 
 <h2>Pending Claims</h2>
 <table id="pendingTable">
-  <thead><tr><th>Code</th><th>Name</th><th>Votes</th><th>Amount</th><th>Actions</th></tr></thead>
+  <thead><tr><th>Code</th><th>Contestant ID</th><th>Votes</th><th>Amount</th><th>Actions</th></tr></thead>
   <tbody></tbody>
 </table>
 
@@ -86,7 +91,10 @@ async function loadPending() {
   var html = "";
   for (var i = 0; i < data.length; i++) {
     var x = data[i];
-    html += "<tr><td>" + x.code + "</td><td>" + x.contestantId + "</td><td>" + x.votes + "</td><td>KES " + x.amount + "</td><td><button onclick=\"verifyCode('" + x.code + "')\" style='background:#4ade80; padding:5px 10px; border:none; border-radius:3px; cursor:pointer;'>Approve</button></td></tr>";
+    html += "<tr><td>" + x.code + "</td><td>" + x.contestantId + "</td><td>" + x.votes + "</td><td>KES " + x.amount + "</td><td>" +
+      "<button onclick=\"verifyCode('" + x.code + "')\" style='background:#4ade80; padding:5px 10px; border:none; border-radius:3px; cursor:pointer; margin-right:5px;'>Approve</button>" +
+      "<button onclick=\"rejectCode('" + x.code + "')\" style='background:#ff3b3b; color:#fff; padding:5px 10px; border:none; border-radius:3px; cursor:pointer;'>Reject</button>" +
+      "</td></tr>";
   }
   document.querySelector("#pendingTable tbody").innerHTML = html;
 }
@@ -103,18 +111,37 @@ async function verifyCode(code) {
   loadPending();
 }
 
+async function rejectCode(code) {
+  if (!confirm("Reject code " + code + "?")) return;
+  var res = await fetch("/api/admin/reject", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code: code })
+  });
+  var data = await res.json();
+  showMsg(data.msg);
+  loadSlots();
+  loadPending();
+}
+
+async function resetAll() {
+  if (!confirm("Are you sure? This will clear ALL names, photos, votes, and pending codes.")) return;
+  var res = await fetch("/api/admin/reset", { method: "POST" });
+  var data = await res.json();
+  showMsg(data.msg || "Reset done");
+  loadSlots();
+  loadPending();
+}
+
 document.getElementById("contestantForm").onsubmit = async function(e) {
   e.preventDefault();
   var formData = new FormData(e.target);
-  
   try {
     var res = await fetch("/api/admin/contestant", {
       method: "POST",
       body: formData
     });
-    
     var data = await res.json();
-    
     if (data.ok) {
       showMsg("Success: " + data.msg);
       e.target.reset();
