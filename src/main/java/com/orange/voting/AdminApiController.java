@@ -1,7 +1,7 @@
 package com.orange.voting;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -13,14 +13,13 @@ import java.util.Map;
 public class AdminApiController {
 
     private final ContestantRepository contestants;
+    private final PaymentRepository payments;
     private final VoteService service;
     private final ImageService images;
 
-    @Value("${app.upload-dir:uploads}")
-    private String uploadDir;
-
-    public AdminApiController(ContestantRepository c, VoteService s, ImageService i) {
+    public AdminApiController(ContestantRepository c, PaymentRepository p, VoteService s, ImageService i) {
         this.contestants = c;
+        this.payments = p;
         this.service = s;
         this.images = i;
     }
@@ -49,6 +48,21 @@ public class AdminApiController {
     @PostMapping("/reject")
     public Map<String, Object> reject(@RequestBody Map<String, String> body) {
         return service.reject(body.get("code"));
+    }
+
+    @PostMapping("/reset")
+    @Transactional
+    public ResponseEntity<?> resetAll() {
+        payments.deleteAll();
+        List<Contestant> all = contestants.findAll();
+        for (Contestant c : all) {
+            c.setName(null);
+            c.setCategory(null);
+            c.setPhotoUrl(null);
+            c.setVotes(0L);
+        }
+        contestants.saveAll(all);
+        return ResponseEntity.ok(Map.of("ok", true, "msg", "All test data cleared successfully"));
     }
 
     @PostMapping("/contestant")
