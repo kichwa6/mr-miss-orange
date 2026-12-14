@@ -49,7 +49,7 @@ public class ImageService {
         BufferedImage dst = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_RGB);
         Graphics2D g = dst.createGraphics();
         g.drawImage(src, 0, 0, null);
-        String text = "MR & MISS ORANGE 2026";
+        String text = "MR & MISS NYANZA 2026";
         int fontSize = Math.max(14, src.getWidth() / 26);
         g.setFont(new Font("SansSerif", Font.BOLD, fontSize));
         FontMetrics fm = g.getFontMetrics();
